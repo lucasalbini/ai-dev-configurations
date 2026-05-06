@@ -1,0 +1,17 @@
+# Backups locais (não devem entrar no repo)
+*.bak
+*.backup
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local overrides (caso queira customizar por máquina sem versionar)
+settings.local.json
+CLAUDE.local.md
