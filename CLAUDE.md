@@ -180,6 +180,42 @@ Se algum desses estiver faltando, diga explicitamente em vez de afirmar conclus�
 - "Enquanto eu tô aqui" = nova issue.
 - Se a issue cresceu além de 2h estimadas, pare e quebre antes de continuar.
 
+## Paralelização
+**Tarefas independentes rodam em paralelo. Não enfileire trabalho que pode rodar junto.**
+
+**Quando paralelizar (autônomo, sem perguntar):**
+- 2+ issues sem dependência entre si.
+- Pesquisa/exploração + implementação que não depende dela.
+- Refactor mecânico replicado em N módulos isolados.
+- Tarefas de áreas disjuntas do codebase (ex: docs + backend, frontend + migration).
+
+**Quando NÃO paralelizar:**
+- Uma tarefa depende do output da outra.
+- Tarefa única e pequena — overhead de spawn não compensa.
+- Há decisão minha pendente entre etapas.
+- Issues tocam os mesmos arquivos de forma que merge depois vira dor.
+
+**Execução:**
+- Múltiplas chamadas `Agent` na mesma mensagem = paralelo no foreground.
+- `run_in_background: true` quando quiser liberar contexto enquanto o agent termina; eu sou notificado no fim.
+- Briefing self-contained: o agent não viu a conversa. Passe paths, linhas, número da issue, critério de aceite, restrições — não delegue entendimento.
+- Verifique o que o agent fez (diff, branch, CI). O resumo do agent diz a intenção, não o resultado.
+
+**Worktree (`isolation: "worktree"` no Agent tool):**
+- Use quando os agents paralelos podem tocar arquivos ou áreas próximas.
+- Pule quando as áreas são claramente disjuntas — overhead não compensa.
+- Worktree é descartado automaticamente se o agent não muda nada; se muda, o path/branch volta no resultado.
+
+**Entrega:**
+- Uma issue → uma branch (`<type>/<issue>-<slug>`) → uma PR contra `dev`. Não consolide PRs de issues diferentes.
+- Cada PR roda CI independente. Reviews e merges são independentes.
+- Reporte de volta por agent: issue, branch, URL da PR, status do CI.
+
+**Coordenação:**
+- Antes de spawnar, confirme independência: leia critério de aceite + arquivos prováveis de cada issue.
+- Conflito descoberto durante execução? Pare o agent que entrou depois e re-priorize, não force merge.
+- Não duplique trabalho: se delegou pesquisa pra um agent, não pesquise a mesma coisa em paralelo.
+
 ## Segurança
 - Nunca commite `.env`, credenciais, tokens, chaves.
 - `detect-secrets` no pre-commit é obrigatório.
