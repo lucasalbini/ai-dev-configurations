@@ -48,7 +48,7 @@ Todo projeto novo nasce com:
 - `.github/workflows/ci.yml` rodando nas branches `dev` e `prod` e em toda PR
 - `tests/` com pelo menos um teste rodando
 - Branches `dev` e `prod` criadas e protegidas
-- `docs/adr/0001-stack-inicial.md` registrando a stack escolhida (após eu confirmar)
+- `docs/adrs/001-stack-inicial.md` registrando a stack escolhida (após eu confirmar)
 
 ## Git workflow
 **Modelo de branches: trunk-based com `dev` e `prod`.**
@@ -101,14 +101,58 @@ Sinais de que merece ADR:
 - Decisão difícil de reverter (formato de dado, schema crítico)
 - Decisão que outro dev no futuro vai questionar
 
-Formato (MADR enxuto) em `docs/adr/NNNN-titulo.md`:
-- **Status**: Proposed / Accepted / Deprecated / Superseded by NNNN
-- **Contexto**: problema e restrições
-- **Decisão**: o que foi decidido
-- **Alternativas consideradas**: o que foi descartado e por quê
-- **Consequências**: tradeoffs aceitos
+Local: `docs/adrs/NNN-titulo-kebab.md`. Numeração sequencial sem gaps. Estrutura segue o template em **Estrutura padrão de ADR** abaixo.
 
-ADR é imutável após `Accepted`. Mudou? Crie novo ADR que supersede o antigo.
+## Estrutura padrão de ADR
+Todo ADR segue o template abaixo. Seções marcadas **(opcional)** entram só quando aplicáveis ao escopo da decisão. Decisão pequena (escolha de lib específica, ajuste de schema isolado) usa só §1, §2, §4, §10, §13. Decisão arquitetural grande usa todas as seções aplicáveis.
+
+**Cabeçalho:**
+
+```markdown
+# ADR-NNN: Título Curto e Descritivo
+
+- **Status:** Proposto | Aceito | Deprecated | Superseded by ADR-NNN
+- **Data:** YYYY-MM-DD
+- **Última atualização:** YYYY-MM-DD (resumo do que mudou)
+- **Autor:** Nome
+```
+
+**Seções (na ordem):**
+
+1. **Contexto e Problema** — qual problema motiva o ADR e restrições do ambiente. Liste **Requisitos Funcionais (RF01, RF02...)** e **Não-Funcionais (RNF01, RNF02...)** explicitamente quando aplicável.
+2. **Drivers de Decisão** — lista numerada dos critérios que pesam na escolha (ex: simplicidade, custo, extensibilidade, latência). Justifica os tradeoffs feitos abaixo.
+3. **Arquitetura Proposta** — visão geral da solução. Subseções típicas:
+   - 3.1 Visão Geral — diagrama ASCII de blocos quando ajudar a entender fluxo
+   - 3.2 Conceitos centrais — definição dos termos próprios da solução
+   - 3.3 Fluxo de Dados — passo a passo com **exemplos concretos** (input → output esperado), não só descrição abstrata
+   - 3.X Detalhamento de componentes-chave (com pseudocódigo curto se ajudar)
+4. **Decisões Técnicas** — uma subseção por componente/área. Cada uma segue:
+   - **Decisão:** o que foi escolhido
+   - **Justificativa:** por quê (alinhado com os Drivers da §2)
+   - **Alternativas consideradas:** tabela `| Opção | Prós | Contras |`
+   - **Notas:** ressalvas, riscos específicos, premissas
+5. **Infraestrutura** *(opcional)* — Docker Compose, deploy, comandos de setup. Use quando o ADR define ou muda como o sistema sobe.
+6. **Estrutura do Projeto** *(opcional)* — árvore de pastas comentada. Use em greenfield ou reorg de larga escala.
+7. **Segurança** — autenticação/autorização, dados sensíveis, ameaças relevantes e mitigações. Mesmo em ADR pequeno, registre o impacto ou explicite "sem impacto de segurança".
+8. **Estratégia de Evolução** *(opcional)* — fases (MVP → Beta → Produto) com escopo e critérios de sucesso por fase. Use em ADRs de produto/arquitetura ampla.
+9. **Estimativa de Custos** *(opcional)* — tabela mensal por item. Use quando custo é driver da decisão.
+10. **Riscos e Mitigações** — tabela `| Risco | Impacto | Probabilidade | Mitigação |`. Sempre incluir, mesmo curta. Forçar essa lista expõe pontos cegos.
+11. **Decisões em Aberto** — tabela `| # | Decisão | Opções | Prazo |`. Índice D1, D2... Quando resolvida, marcar ✅ e linkar ADR ou commit que resolveu.
+12. **Glossário** *(opcional)* — termos do domínio próprios da solução, com definição curta. Use quando o ADR introduz vocabulário novo.
+13. **Referências** — links para docs externos relevantes (RFC, biblioteca, especificação, post de referência).
+14. **Estado da Implementação** — só faz sentido depois que a implementação começou. Atualize conforme entrega:
+    - 14.1 Entregue ✅ — o que está em produção/main, com paths
+    - 14.2 Pendente dentro deste ADR — escopo do ADR ainda não entregue
+    - 14.3 Fora de escopo — o que será tratado em outro ADR (link)
+    - 14.4+ Critérios de calibração ou follow-ups — quando, como, e o que evitar fazer
+
+**Regras de evolução:**
+
+- **Imutabilidade da decisão.** Após `Aceito`, atualizações permitidas só em §11 (decisões em aberto resolvidas), §14 (estado da implementação) e correções factuais. Toda atualização registra data em "Última atualização" com resumo do que mudou.
+- **Mudou a decisão?** Novo ADR que **supersedes** o antigo. Antigo vira `Superseded by ADR-NNN`.
+- **Diagramas em ASCII.** Sem dependência de ferramentas externas — renderiza no GitHub e em qualquer editor.
+- **Exemplos concretos > descrições abstratas.** Em qualquer fluxo, mostre input/output reais.
+- **Tamanho proporcional ao escopo.** Não force as 14 seções para todo ADR — seções opcionais ficam de fora quando não agregam.
 
 ## CLAUDE.md local do projeto
 Cada projeto tem o seu. Atualize sempre que a direção mudar. Deve conter:
