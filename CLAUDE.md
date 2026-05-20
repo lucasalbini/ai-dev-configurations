@@ -48,7 +48,7 @@ Todo projeto novo nasce com:
 - `.github/workflows/ci.yml` rodando nas branches `dev` e `prod` e em toda PR
 - `tests/` com pelo menos um teste rodando
 - Branches `dev` e `prod` criadas e protegidas
-- `docs/adrs/001-stack-inicial.md` registrando a stack escolhida (após eu confirmar)
+- `docs/adr/0001-stack-inicial.md` registrando a stack escolhida (após eu confirmar)
 
 ## Git workflow
 **Modelo de branches: trunk-based com `dev` e `prod`.**
@@ -101,7 +101,7 @@ Sinais de que merece ADR:
 - Decisão difícil de reverter (formato de dado, schema crítico)
 - Decisão que outro dev no futuro vai questionar
 
-Local: `docs/adrs/NNN-titulo-kebab.md`. Numeração sequencial sem gaps. Estrutura segue o template em **Estrutura padrão de ADR** abaixo.
+Local: `docs/adr/NNNN-titulo-kebab.md` (diretório `adr` no singular, 4 dígitos zero-padded). Numeração sequencial sem gaps. Estrutura segue o template em **Estrutura padrão de ADR** abaixo.
 
 ## Estrutura padrão de ADR
 Todo ADR segue o template abaixo. Seções marcadas **(opcional)** entram só quando aplicáveis ao escopo da decisão. Decisão pequena (escolha de lib específica, ajuste de schema isolado) usa só §1, §2, §4, §10, §13. Decisão arquitetural grande usa todas as seções aplicáveis.
