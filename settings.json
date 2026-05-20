@@ -52,7 +52,7 @@
       "Bash(rm -rf ~/*)",
       "Bash(rm -rf $HOME*)",
       "Bash(rm -rf ..*)",
-      "Bash(:(){ :|:& };:)",
+      "Bash(*:|:&*)",
       "Bash(chmod -R 777 /*)",
       "Bash(chown -R*/)"
     ]
