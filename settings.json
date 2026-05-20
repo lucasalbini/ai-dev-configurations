@@ -4,6 +4,23 @@
   "remoteControlAtStartup": false,
   "permissions": {
     "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(*)",
+      "WebFetch",
+      "WebSearch",
+      "Edit",
+      "Write",
+      "Read",
+      "Grep",
+      "Glob",
+      "NotebookEdit",
+      "Agent",
+      "Skill",
+      "ToolSearch",
+      "ScheduleWakeup",
+      "AskUserQuestion",
+      "mcp__*"
+    ],
     "ask": [
       "Bash(rm -rf *)",
       "Bash(rm -fr *)",
