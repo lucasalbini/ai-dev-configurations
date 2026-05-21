@@ -1,9 +1,5 @@
 {
-  "model": "opus",
-  "effortLevel": "high",
-  "remoteControlAtStartup": false,
   "permissions": {
-    "defaultMode": "acceptEdits",
     "allow": [
       "Bash(*)",
       "WebFetch",
@@ -20,6 +16,17 @@
       "ScheduleWakeup",
       "AskUserQuestion",
       "mcp__*"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(rm -rf $HOME*)",
+      "Bash(rm -rf ..*)",
+      "Bash(*:|:&*)",
+      "Bash(chmod -R 777 /*)",
+      "Bash(chown -R*/)"
     ],
     "ask": [
       "Bash(rm -rf *)",
@@ -62,16 +69,9 @@
       "Bash(alembic downgrade*)",
       "Bash(*migrate*down*)"
     ],
-    "deny": [
-      "Bash(rm -rf /)",
-      "Bash(rm -rf /*)",
-      "Bash(rm -rf ~)",
-      "Bash(rm -rf ~/*)",
-      "Bash(rm -rf $HOME*)",
-      "Bash(rm -rf ..*)",
-      "Bash(*:|:&*)",
-      "Bash(chmod -R 777 /*)",
-      "Bash(chown -R*/)"
-    ]
-  }
+    "defaultMode": "acceptEdits"
+  },
+  "model": "opus",
+  "effortLevel": "high",
+  "remoteControlAtStartup": false
 }
