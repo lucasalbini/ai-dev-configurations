@@ -14,8 +14,7 @@
       "Skill",
       "ToolSearch",
       "ScheduleWakeup",
-      "AskUserQuestion",
-      "mcp__*"
+      "AskUserQuestion"
     ],
     "deny": [
       "Bash(rm -rf /)",
@@ -73,5 +72,6 @@
   },
   "model": "opus",
   "effortLevel": "high",
-  "remoteControlAtStartup": false
+  "remoteControlAtStartup": false,
+  "tui": "fullscreen"
 }
