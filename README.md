@@ -38,8 +38,11 @@ camadas, porque nenhuma sozinha resolve:
    pasta. O `install.sh` faz backfill dos projetos conhecidos e instala um
    wrapper de shell que pré-confia o `cwd` a cada `claude`.
 
-Para desativar em uma máquina, `~/.claude/settings.local.json` com
-`{"permissions": {"defaultMode": "acceptEdits"}}` — settings.local vence.
+Não existe `settings.local.json` de usuário — `settings.local.json` é só de
+projeto. Para abrir mão do bypass numa máquina, ou se edita o `settings.json`
+deste repo (vale em todas), ou se põe
+`{"permissions": {"defaultMode": "acceptEdits"}}` no
+`.claude/settings.local.json` do projeto, que vence o de usuário.
 
 ## Instalar em uma máquina nova
 
@@ -59,6 +62,35 @@ O `install.sh`:
 Depois do install, abra um shell novo (ou `source ~/.bashrc`) pro wrapper valer.
 
 Depois disso, qualquer `git pull` neste repo já reflete na máquina sem precisar reinstalar.
+
+### Windows
+
+```powershell
+git clone git@github.com:lucasalbini/ai-dev-configurations.git $HOME\ai-dev-configurations
+cd $HOME\ai-dev-configurations
+.\install.ps1
+```
+
+Máquina Windows é uma instalação separada — WSL e Windows têm `~/.claude/`
+diferentes, e o `install.sh` rodado no WSL não alcança o PowerShell.
+
+O `install.ps1` faz o mesmo que o `install.sh`, com três diferenças que o
+Windows impõe:
+
+- **Junction para diretório, symlink para arquivo.** Symlink de diretório exige
+  Developer Mode ou elevação; junction não exige nada. Sobram só `CLAUDE.md` e
+  `settings.json` precisando de Developer Mode.
+- **Shim de `python3`.** O instalador oficial do Python entrega `python.exe`; o
+  nome `python3` no PATH é o stub de App Execution Alias da Microsoft Store, que
+  só manda instalar da loja. Como o hook global chama `python3`, o install cria
+  `%USERPROFILE%\bin\python3` (para o Git Bash) e `python3.bat` (para
+  cmd/PowerShell) e prepende o diretório ao PATH de usuário — na frente do stub.
+- **Dois `$PROFILE`.** Windows PowerShell 5.1 e PowerShell 7 têm arquivos de
+  profile distintos; o autotrust entra nos dois.
+
+Os hooks rodam em **Git Bash** no Windows (é o shell que o Claude Code usa para
+`type: "command"`), então `$HOME/.claude/hooks/...` no `settings.json` funciona
+igual ao Linux — desde que o Git para Windows esteja instalado.
 
 ## Atualizar
 
@@ -110,10 +142,13 @@ Para projetos novos, replicar essa mesma configuração nas duas branches.
 
 ## Customização por máquina (sem versionar)
 
-Se em uma máquina específica você quiser sobrepor algo sem afetar o repo:
+O escopo de usuário (`~/.claude/settings.json`) é o **mais fraco** da cadeia:
+managed > CLI > `.claude/settings.local.json` > `.claude/settings.json` >
+usuário. Não existe `settings.local.json` de usuário — quem sobrepõe é sempre um
+arquivo dentro do projeto:
 
-- `~/.claude/settings.local.json` — sobrepõe `settings.json` (não versionado pelo Claude Code)
-- `~/.claude/CLAUDE.local.md` — instruções extras locais (criar à mão se quiser)
+- `.claude/settings.local.json` na raiz do projeto — sobrepõe o de usuário e não é versionado
+- `CLAUDE.md` local do projeto — sobrepõe as instruções deste repo quando houver conflito
 
 Esses arquivos estão no `.gitignore` deste repo por segurança, caso você por engano os coloque aqui dentro.
 
