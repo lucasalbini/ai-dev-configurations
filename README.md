@@ -7,8 +7,39 @@ Configuração global do Claude Code do Lucas. Replica instruções gerais, pref
 | Arquivo | Para onde vai | Função |
 |---|---|---|
 | `CLAUDE.md` | `~/.claude/CLAUDE.md` | Instruções gerais — auto-carregadas pelo Claude Code em todo projeto |
-| `settings.json` | `~/.claude/settings.json` | Preferências globais (modelo, effort level) |
+| `settings.json` | `~/.claude/settings.json` | Preferências globais (permissões, effort level, TUI) |
 | `languages/` | `~/.claude/languages/` | Defaults por linguagem (lidos sob demanda pelo CLAUDE.md) |
+| `hooks/` | `~/.claude/hooks/` | `PreToolUse` que barra comando irrecuperável — única barreira em `bypassPermissions` |
+| `bin/` | `~/.claude/bin/` | `claude-trust.py`, que pré-aceita o diálogo de trust de pasta |
+| `shell/` | `~/.claude/shell/` | Wrapper de shell que roda o `claude-trust.py` antes de abrir o Claude Code |
+
+## Sessão sem interrupção
+
+A configuração é feita pra rodar do começo ao fim sem nenhum clique. Quatro
+camadas, porque nenhuma sozinha resolve:
+
+1. **`permissions.defaultMode: bypassPermissions`** — o harness não pede
+   permissão pra tool nenhuma. `skipDangerousModePermissionPrompt`,
+   `skipAutoPermissionPrompt`, `skipWorkflowUsageWarning` e
+   `enableAllProjectMcpServers` matam os diálogos de opt-in que sobrariam.
+2. **Seção "Autonomia" do `CLAUDE.md`** — `bypassPermissions` só cala o harness.
+   `AskUserQuestion` e o plan mode param a sessão em qualquer modo, porque a
+   pergunta é do modelo. A regra: pergunta de *permissão* nunca, pergunta de
+   *design* pode.
+3. **`hooks/deny-catastrophic.py`** — com o `allow`/`ask`/`deny` fora de jogo,
+   este hook é o que sobra (hooks rodam em qualquer modo). Barra por `deny`, não
+   por `ask`: um `deny` volta pro Claude como erro e ele se adapta; um `ask`
+   pararia a sessão. Critério é irrecuperabilidade, não perigo aparente — `git
+   reset --hard` passa, force push em `prod` não. Testes: `python3
+   hooks/test_deny_catastrophic.py`.
+4. **Autotrust** — o diálogo "do you trust the files in this folder?" não tem
+   chave em settings.json, mora no `~/.claude.json` e, enquanto não é aceito,
+   faz o Claude Code **ignorar os hooks e as regras de permissão** daquela
+   pasta. O `install.sh` faz backfill dos projetos conhecidos e instala um
+   wrapper de shell que pré-confia o `cwd` a cada `claude`.
+
+Para desativar em uma máquina, `~/.claude/settings.local.json` com
+`{"permissions": {"defaultMode": "acceptEdits"}}` — settings.local vence.
 
 ## Instalar em uma máquina nova
 
@@ -21,7 +52,11 @@ cd ~/personal/ai-dev-configurations
 O `install.sh`:
 - Cria `~/.claude/` se não existir
 - Faz backup de qualquer arquivo já presente em `~/.claude/backups/install-<timestamp>/`
-- Cria symlinks de `CLAUDE.md`, `settings.json` e `languages/` apontando pra este repo
+- Cria symlinks de `CLAUDE.md`, `settings.json`, `languages/`, `hooks/`, `bin/` e `shell/` apontando pra este repo
+- Marca os projetos já conhecidos como confiáveis no `~/.claude.json`
+- Adiciona uma linha ao `~/.bashrc` (e `~/.zshrc`, se existir) carregando o wrapper de autotrust — idempotente, roda de novo sem duplicar
+
+Depois do install, abra um shell novo (ou `source ~/.bashrc`) pro wrapper valer.
 
 Depois disso, qualquer `git pull` neste repo já reflete na máquina sem precisar reinstalar.
 
@@ -91,6 +126,15 @@ ai-dev-configurations/
 ├── settings.json
 ├── languages/
 │   └── python.md
+├── hooks/
+│   ├── deny-catastrophic.py
+│   └── test_deny_catastrophic.py
+├── bin/
+│   └── claude-trust.py
+├── shell/
+│   ├── claude-autotrust.sh
+│   └── claude-autotrust.ps1
 ├── install.sh
+├── install.ps1
 └── .gitignore
 ```

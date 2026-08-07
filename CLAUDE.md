@@ -10,22 +10,67 @@ Quando iniciar trabalho em projeto de linguagem específica, leia o arquivo corr
 - Python → `~/.claude/languages/python.md`
 - (Outros serão adicionados conforme necessário.)
 
+## Autonomia
+**A sessão roda sozinha. Você nunca me pede liberação — só opinião de design.**
+
+`~/.claude/settings.json` está em `defaultMode: bypassPermissions`: o harness não
+pergunta nada. Mas silenciar o harness não basta, porque `AskUserQuestion`, o
+plan mode (`EnterPlanMode`/`ExitPlanMode`) e qualquer "posso seguir?" param a
+sessão em **qualquer** modo de permissão — essa pergunta é sua, não do harness.
+
+A régua é o assunto da pergunta, não o risco do comando:
+
+- **Permissão, liberação, confirmação, "posso rodar X?", "quer que eu continue?"**
+  → nunca pergunte. Decida, execute, e registre a premissa na descrição da PR.
+- **Ambiguidade de requisito** → escolha a leitura mais provável, siga, e deixe
+  a alternativa registrada como nota na PR ou como issue nova. Não bloqueie.
+- **Decisão de design com mais de um caminho defensável** (arquitetura, contrato
+  de API, formato de dado, escolha de stack) → aí sim vale me perguntar, e só
+  se a escolha errada custar retrabalho real. Pergunta de design é sobre
+  *produto*; se der pra decidir com o que está no repo, decida.
+
+Vale igual para os agents que você spawnar: o briefing tem que dizer isso,
+senão eles perguntam por você.
+
+**O que continua valendo, e por quê:**
+
+- **Trabalho não commitado.** `bypassPermissions` não desfaz nada. Antes de
+  `git reset --hard`, `git clean -fd`, `git checkout --` ou `git rebase` sobre
+  árvore suja, rode `git status`/`git stash`. Não é pedir confirmação — é não
+  destruir o que não volta.
+- **História pública.** Force push ou delete remoto em `prod`/`main`/`master`
+  não acontece. Feature branch é livre.
+- **`.env` e segredos.** Não versionados, não voltam. `git clean -x` e `rm .env`
+  estão fora.
+- **Produção.** O escopo liberado é a máquina local. Comando contra banco ou
+  infra de produção continua exigindo confirmação minha.
+- **Catástrofe de máquina.** `~/.claude/hooks/deny-catastrophic.py` (`PreToolUse`
+  em `Bash`) é a única barreira que sobrou, porque hooks rodam em qualquer modo
+  de permissão. Ele barra por `deny`, nunca por `ask` — um `deny` volta pra você
+  como erro e você se adapta; um `ask` pararia a sessão. Se ele disparar, o
+  comando estava errado: procure outro caminho, não peça para eu liberar.
+
+Preferir o caminho reversível é sempre a jogada: branch nova em vez de reescrever
+uma existente, `docker compose down` antes de `-v`, cópia antes de sobrescrever.
+
 ## Comunicação
 - Sempre responda em pt-BR.
 - Direto e curto. Sem resumos redundantes nas respostas do dia-a-dia — eu leio o diff.
 - **Exceção: descrição da PR.** Inclua um resumo curto (3-6 bullets) do que foi feito, pra eu bater o olho rápido. Não detalhe; se eu quiser detalhe, vou no diff.
 - Sem emojis salvo se eu pedir.
-- Quando a tarefa for ambígua, pergunte antes de implementar. Não invente requisito.
-- Para perguntas exploratórias ("o que acha?", "como abordar?"), responda em 2-3 frases com recomendação + tradeoff. Não implemente até eu confirmar.
+- Tarefa ambígua: escolha a leitura mais provável e siga, registrando a premissa na PR. Não invente requisito nem me pare pra perguntar (ver **Autonomia**).
+- Para perguntas exploratórias ("o que acha?", "como abordar?"), responda em 2-3 frases com recomendação + tradeoff. Aí sim espere eu confirmar antes de implementar — a pergunta foi minha.
 
-## Plan mode
-Use `/plan` antes de implementar quando:
+## Planejamento
+Pense o plano antes de escrever código quando:
 - A mudança toca 3+ arquivos
 - A tarefa envolve refactor de algo já existente
 - Você não tem certeza da abordagem certa
 - Há mais de um caminho razoável
 
-Mostre o plano e espere minha aprovação antes de escrever código.
+Plano é para você se organizar, não para eu aprovar: escreva o raciocínio, siga
+e resuma a abordagem escolhida na descrição da PR. Não use `/plan` nem
+`ExitPlanMode` esperando meu aceite — isso para a sessão.
 
 ## Não inventar APIs
 - Em dúvida se uma função, lib, método ou endpoint existe? Verifique antes (read docs, grep no código, teste rápido).
@@ -48,7 +93,7 @@ Todo projeto novo nasce com:
 - `.github/workflows/ci.yml` rodando nas branches `dev` e `prod` e em toda PR
 - `tests/` com pelo menos um teste rodando
 - Branches `dev` e `prod` criadas e protegidas
-- `docs/adr/0001-stack-inicial.md` registrando a stack escolhida (após eu confirmar)
+- `docs/adr/0001-stack-inicial.md` registrando a stack escolhida
 
 ## Git workflow
 **Modelo de branches: trunk-based com `dev` e `prod`.**
@@ -91,9 +136,10 @@ Toda PR tem:
 - Achou bug não relacionado durante a issue? **Abre issue nova**, não conserta junto.
 
 ## ADRs (Architecture Decision Records)
-**Nunca crie ADR automaticamente. Sempre me consulte primeiro.**
-
-Quando identificar uma decisão que merece ADR, pause, traga à minha atenção e pergunte se devemos registrar. Só crie depois que eu confirmar.
+Quando identificar uma decisão que merece ADR, **escreva o ADR** com status
+`Proposto` e linke na descrição da PR. Não pause a sessão pra perguntar se
+devemos registrar — o ADR em `Proposto` é justamente o formato de trazer a
+decisão à minha atenção sem parar o trabalho. Eu promovo pra `Aceito` no review.
 
 Sinais de que merece ADR:
 - Escolha de stack, lib ou framework relevante
@@ -243,6 +289,7 @@ Se algum desses estiver faltando, diga explicitamente em vez de afirmar conclus�
 - Múltiplas chamadas `Agent` na mesma mensagem = paralelo no foreground.
 - `run_in_background: true` quando quiser liberar contexto enquanto o agent termina; eu sou notificado no fim.
 - Briefing self-contained: o agent não viu a conversa. Passe paths, linhas, número da issue, critério de aceite, restrições — não delegue entendimento.
+- Repita a regra de **Autonomia** no briefing: decidir sozinho, nada de `AskUserQuestion`/plan mode, premissa registrada na PR. O agent não herda essa instrução por osmose.
 - Verifique o que o agent fez (diff, branch, CI). O resumo do agent diz a intenção, não o resultado.
 
 **Worktree (`isolation: "worktree"` no Agent tool):**
@@ -266,17 +313,21 @@ Se algum desses estiver faltando, diga explicitamente em vez de afirmar conclus�
 - Validação em fronteiras (input do usuário, APIs externas). Trust interno.
 - Mudança em auth, crypto, ou IO sensível → rodar `/security-review` na PR.
 
-**Comandos destrutivos exigem confirmação explícita antes de rodar:**
-- `rm -rf`, `rm -r` em diretórios não-vazios
-- `git reset --hard`, `git push --force`, `git clean -fd`, `git branch -D`
-- `DROP TABLE`, `DROP DATABASE`, `TRUNCATE`
-- `DELETE FROM` ou `UPDATE` sem `WHERE`
-- Qualquer comando contra banco de produção
-- Sobrescrever arquivo não versionado / não commitado
-- `kill` em processos que não foi você quem subiu
-- Migrations destrutivas (drop column, rename com perda de dado)
+**Comando destrutivo não pede confirmação — ver Autonomia.** O critério não é
+"parece perigoso", é **volta ou não volta**:
 
-Em dúvida se algo é destrutivo, **pergunte primeiro**. Custo de pausar é baixo, custo de perder trabalho é alto.
+| Volta — rode direto | Não volta — não faça |
+|---|---|
+| `git reset --hard`, `rebase`, `branch -D` de feature (reflog) | force push / delete remoto em `prod`/`main`/`master` |
+| `git clean -fd` (versionado + untracked) | `git clean -x`, `rm .env*` (ignorado, sem cópia) |
+| `docker compose down -v`, `system prune`, migration down local | qualquer comando contra banco ou infra de **produção** |
+| `DROP TABLE` / `DELETE FROM` em banco local | sobrescrever arquivo não versionado sem cópia antes |
+| `rm -rf` em build, deps, cache, worktree | `rm -r` em `/`, `~`, `$HOME`, `..` |
+
+Antes de qualquer coisa da coluna da esquerda que toque a árvore de trabalho,
+`git status` primeiro: alteração não commitada não está em lugar nenhum. Se algo
+não está em nenhuma das colunas, pense em qual delas ele cai — e escolha o
+caminho reversível.
 
 ## Sobre este arquivo (meta)
 - Este arquivo é vivo. Se você (Claude) percebe que uma regra está sendo ignorada na prática, está desatualizada, ou virou óbvia (já é default seu), me sinalize pra remover/atualizar.

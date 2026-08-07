@@ -63,6 +63,9 @@ try {
     Backup-And-Link -Src (Join-Path $RepoDir 'CLAUDE.md')     -Dest (Join-Path $ClaudeDir 'CLAUDE.md')
     Backup-And-Link -Src (Join-Path $RepoDir 'settings.json') -Dest (Join-Path $ClaudeDir 'settings.json')
     Backup-And-Link -Src (Join-Path $RepoDir 'languages')     -Dest (Join-Path $ClaudeDir 'languages')
+    Backup-And-Link -Src (Join-Path $RepoDir 'hooks')         -Dest (Join-Path $ClaudeDir 'hooks')
+    Backup-And-Link -Src (Join-Path $RepoDir 'bin')           -Dest (Join-Path $ClaudeDir 'bin')
+    Backup-And-Link -Src (Join-Path $RepoDir 'shell')         -Dest (Join-Path $ClaudeDir 'shell')
 }
 catch {
     Write-Host ""
@@ -72,6 +75,34 @@ catch {
     Write-Host "Enable Developer Mode at:" -ForegroundColor Yellow
     Write-Host "  Settings > Privacy & Security > For Developers > Developer Mode" -ForegroundColor Yellow
     exit 1
+}
+
+# O diálogo de trust de pasta é o único gate que sobra em bypassPermissions e
+# não tem chave em settings.json. Backfill do que já existe + wrapper de shell
+# que pré-confia o cwd em toda pasta nova.
+Write-Host ""
+try {
+    python3 (Join-Path $RepoDir 'bin\claude-trust.py') --all-known
+    Write-Host "  ok  projetos conhecidos marcados como confiáveis"
+}
+catch {
+    Write-Host "  --  backfill de trust pulado (python3 não encontrado)" -ForegroundColor Yellow
+}
+
+$SourceLine = '. "$HOME\.claude\shell\claude-autotrust.ps1"'
+if (Test-Path -LiteralPath $PROFILE) {
+    $profileText = Get-Content -LiteralPath $PROFILE -Raw
+}
+else {
+    New-Item -ItemType File -Force -Path $PROFILE | Out-Null
+    $profileText = ''
+}
+if ($profileText -match 'claude-autotrust\.ps1') {
+    Write-Host "  ok  $PROFILE (autotrust já presente)"
+}
+else {
+    Add-Content -LiteralPath $PROFILE -Value "`n# ai-dev-configurations`n$SourceLine"
+    Write-Host "  ++  autotrust adicionado a $PROFILE"
 }
 
 Write-Host ""
