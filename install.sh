@@ -43,6 +43,26 @@ echo
 backup_and_link "${REPO_DIR}/CLAUDE.md"   "${CLAUDE_DIR}/CLAUDE.md"
 backup_and_link "${REPO_DIR}/settings.json" "${CLAUDE_DIR}/settings.json"
 backup_and_link "${REPO_DIR}/languages"   "${CLAUDE_DIR}/languages"
+backup_and_link "${REPO_DIR}/hooks"       "${CLAUDE_DIR}/hooks"
+backup_and_link "${REPO_DIR}/bin"         "${CLAUDE_DIR}/bin"
+backup_and_link "${REPO_DIR}/shell"       "${CLAUDE_DIR}/shell"
+
+# O diálogo de trust de pasta é o único gate que sobra em bypassPermissions e
+# não tem chave em settings.json. Backfill do que já existe + wrapper de shell
+# que pré-confia o cwd em toda pasta nova.
+echo
+python3 "${REPO_DIR}/bin/claude-trust.py" --all-known && echo "  ok  projetos conhecidos marcados como confiáveis"
+
+SOURCE_LINE='[ -f "$HOME/.claude/shell/claude-autotrust.sh" ] && . "$HOME/.claude/shell/claude-autotrust.sh"'
+for rc in "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+    [ -f "${rc}" ] || continue
+    if grep -qF 'claude-autotrust.sh' "${rc}"; then
+        echo "  ok  ${rc} (autotrust já presente)"
+    else
+        printf '\n# ai-dev-configurations\n%s\n' "${SOURCE_LINE}" >> "${rc}"
+        echo "  ++  autotrust adicionado a ${rc}"
+    fi
+done
 
 echo
 echo "Done."
