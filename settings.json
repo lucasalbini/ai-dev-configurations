@@ -14,7 +14,11 @@
       "Skill",
       "ToolSearch",
       "ScheduleWakeup",
-      "AskUserQuestion"
+      "AskUserQuestion",
+      "Bash(gh workflow run deploy.yml:*)",
+      "Bash(pwsh scripts/publish_build.ps1:*)",
+      "Bash(MSYS_NO_PATHCONV=1 pwsh infra/vps.ps1 restart:*)",
+      "Bash(pwsh infra/git_release.ps1:*)"
     ],
     "deny": [
       "Bash(rm -rf /)",
@@ -27,8 +31,19 @@
       "Bash(chmod -R 777 /*)",
       "Bash(chown -R*/)"
     ],
-    "defaultMode": "bypassPermissions"
+    "defaultMode": "auto"
   },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Deploy do jogo Ecos do Encante: workflow deploy.yml (backend Go), scripts/publish_build.ps1 e infra/vps.ps1 restart na VPS vps.lucasalbini.tech; release via infra/git_release.ps1"
+    ],
+    "allow": [
+      "$defaults",
+      "Deploy e release do Ecos do Encante são permitidos quando o Lucas pediu a publicação na conversa atual"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
   "hooks": {
     "PreToolUse": [
       {
@@ -44,12 +59,10 @@
       }
     ]
   },
-  "skipDangerousModePermissionPrompt": true,
-  "skipAutoPermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "enableAllProjectMcpServers": true,
-  "fileCheckpointingEnabled": true,
   "effortLevel": "high",
   "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "fileCheckpointingEnabled": true,
   "remoteControlAtStartup": false
 }

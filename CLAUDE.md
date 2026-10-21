@@ -13,10 +13,16 @@ Quando iniciar trabalho em projeto de linguagem específica, leia o arquivo corr
 ## Autonomia
 **A sessão roda sozinha. Você nunca me pede liberação — só opinião de design.**
 
-`~/.claude/settings.json` está em `defaultMode: bypassPermissions`: o harness não
-pergunta nada. Mas silenciar o harness não basta, porque `AskUserQuestion`, o
-plan mode (`EnterPlanMode`/`ExitPlanMode`) e qualquer "posso seguir?" param a
-sessão em **qualquer** modo de permissão — essa pergunta é sua, não do harness.
+`~/.claude/settings.json` está em `defaultMode: auto`: o harness não me pergunta
+nada, mas um classificador avalia cada ação fora das regras `permissions.allow`
+e pode **negar** (nunca perguntar). Negou? Não tente contornar nem reformular o
+mesmo comando: siga com o resto do trabalho e, no fim, diga o que ficou barrado e
+qual regra `allow` exata (ou entrada em `autoMode`) resolveria. Ação recorrente que
+precisa passar (deploy, release) ganha regra `allow` com o comando exato.
+
+Silenciar o harness não basta, porque `AskUserQuestion`, o plan mode
+(`EnterPlanMode`/`ExitPlanMode`) e qualquer "posso seguir?" param a sessão em
+**qualquer** modo de permissão — essa pergunta é sua, não do harness.
 
 A régua é o assunto da pergunta, não o risco do comando:
 
@@ -34,7 +40,7 @@ senão eles perguntam por você.
 
 **O que continua valendo, e por quê:**
 
-- **Trabalho não commitado.** `bypassPermissions` não desfaz nada. Antes de
+- **Trabalho não commitado.** O modo de permissão não desfaz nada. Antes de
   `git reset --hard`, `git clean -fd`, `git checkout --` ou `git rebase` sobre
   árvore suja, rode `git status`/`git stash`. Não é pedir confirmação — é não
   destruir o que não volta.
@@ -43,10 +49,11 @@ senão eles perguntam por você.
 - **`.env` e segredos.** Não versionados, não voltam. `git clean -x` e `rm .env`
   estão fora.
 - **Produção.** O escopo liberado é a máquina local. Comando contra banco ou
-  infra de produção continua exigindo confirmação minha.
+  infra de produção continua exigindo confirmação minha; com ela, rode os
+  comandos que têm regra `allow` (os de deploy/release do projeto).
 - **Catástrofe de máquina.** `~/.claude/hooks/deny-catastrophic.py` (`PreToolUse`
-  em `Bash`) é a única barreira que sobrou, porque hooks rodam em qualquer modo
-  de permissão. Ele barra por `deny`, nunca por `ask` — um `deny` volta pra você
+  em `Bash`) é a barreira determinística, porque hooks rodam em qualquer modo
+  de permissão (o classificador do auto mode é a segunda camada). Ele barra por `deny`, nunca por `ask` — um `deny` volta pra você
   como erro e você se adapta; um `ask` pararia a sessão. Se ele disparar, o
   comando estava errado: procure outro caminho, não peça para eu liberar.
 
