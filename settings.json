@@ -18,7 +18,8 @@
       "Bash(gh workflow run deploy.yml:*)",
       "Bash(pwsh scripts/publish_build.ps1:*)",
       "Bash(MSYS_NO_PATHCONV=1 pwsh infra/vps.ps1 restart:*)",
-      "Bash(pwsh infra/git_release.ps1:*)"
+      "Bash(pwsh infra/git_release.ps1:*)",
+      "Bash(sh deploy/publish.sh:*)"
     ],
     "deny": [
       "Bash(rm -rf /)",
@@ -36,7 +37,7 @@
   "autoMode": {
     "environment": [
       "$defaults",
-      "Deploy do jogo Ecos do Encante: workflow deploy.yml (backend Go), scripts/publish_build.ps1 e infra/vps.ps1 restart na VPS vps.lucasalbini.tech; release via infra/git_release.ps1"
+      "Deploy do jogo Ecos do Encante: workflow deploy.yml (backend Go), scripts/publish_build.ps1 e infra/vps.ps1 restart na VPS vps.lucasalbini.tech; release via infra/git_release.ps1; site ecos-do-encante-site publicado na mesma VPS via deploy/publish.sh"
     ],
     "allow": [
       "$defaults",
