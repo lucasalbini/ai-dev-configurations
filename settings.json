@@ -19,7 +19,8 @@
       "Bash(pwsh scripts/publish_build.ps1:*)",
       "Bash(MSYS_NO_PATHCONV=1 pwsh infra/vps.ps1 restart:*)",
       "Bash(pwsh infra/git_release.ps1:*)",
-      "Bash(sh deploy/publish.sh:*)"
+      "Bash(sh deploy/publish.sh:*)",
+      "Bash(gh pr merge:*)"
     ],
     "deny": [
       "Bash(rm -rf /)",
@@ -41,7 +42,8 @@
     ],
     "allow": [
       "$defaults",
-      "Deploy e release do Ecos do Encante são permitidos quando o Lucas pediu a publicação na conversa atual"
+      "Deploy e release do Ecos do Encante são permitidos quando o Lucas pediu a publicação na conversa atual",
+      "Mergear PRs com gh pr merge (squash na main do jogo odu-echoes-of-the-ancestors e na dev do site ecos-do-encante-site; merge dev→prod do site) é permitido quando o Lucas pediu a entrega/deploy na conversa atual"
     ]
   },
   "enableAllProjectMcpServers": true,
