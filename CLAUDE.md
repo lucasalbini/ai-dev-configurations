@@ -48,9 +48,12 @@ senão eles perguntam por você.
   não acontece. Feature branch é livre.
 - **`.env` e segredos.** Não versionados, não voltam. `git clean -x` e `rm .env`
   estão fora.
-- **Produção.** O escopo liberado é a máquina local. Comando contra banco ou
-  infra de produção continua exigindo confirmação minha; com ela, rode os
-  comandos que têm regra `allow` (os de deploy/release do projeto).
+- **Produção.** Deploy, release e publicação de site pelos scripts do projeto
+  (os que têm regra `allow`) são autorizados de forma permanente: rode sem
+  perguntar, **um comando por chamada** (encadear com `;`/`&&` junto de outros
+  comandos faz o classificador barrar). Comando destrutivo contra banco de
+  produção (DELETE, DROP, wipe) ou mexida manual na infra fora desses scripts
+  continua exigindo pedido explícito meu na conversa atual.
 - **Catástrofe de máquina.** `~/.claude/hooks/deny-catastrophic.py` (`PreToolUse`
   em `Bash`) é a barreira determinística, porque hooks rodam em qualquer modo
   de permissão (o classificador do auto mode é a segunda camada). Ele barra por `deny`, nunca por `ask` — um `deny` volta pra você
@@ -327,7 +330,7 @@ Se algum desses estiver faltando, diga explicitamente em vez de afirmar conclus�
 |---|---|
 | `git reset --hard`, `rebase`, `branch -D` de feature (reflog) | force push / delete remoto em `prod`/`main`/`master` |
 | `git clean -fd` (versionado + untracked) | `git clean -x`, `rm .env*` (ignorado, sem cópia) |
-| `docker compose down -v`, `system prune`, migration down local | qualquer comando contra banco ou infra de **produção** |
+| `docker compose down -v`, `system prune`, migration down local | comando destrutivo contra banco ou infra de **produção** (deploy/release pelos scripts do projeto pode, ver Autonomia) |
 | `DROP TABLE` / `DELETE FROM` em banco local | sobrescrever arquivo não versionado sem cópia antes |
 | `rm -rf` em build, deps, cache, worktree | `rm -r` em `/`, `~`, `$HOME`, `..` |
 
