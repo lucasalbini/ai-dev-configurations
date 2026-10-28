@@ -20,7 +20,10 @@
       "Bash(MSYS_NO_PATHCONV=1 pwsh infra/vps.ps1 restart:*)",
       "Bash(pwsh infra/git_release.ps1:*)",
       "Bash(sh deploy/publish.sh:*)",
-      "Bash(gh pr merge:*)"
+      "Bash(gh pr merge:*)",
+      "Bash(pwsh infra/vps.ps1:*)",
+      "Bash(ssh -i C:/Users/lucas/.ssh/odu_deploy:*)",
+      "Bash(curl -s https://vps.lucasalbini.tech:*)"
     ],
     "deny": [
       "Bash(rm -rf /)",
@@ -34,17 +37,6 @@
       "Bash(chown -R*/)"
     ],
     "defaultMode": "auto"
-  },
-  "autoMode": {
-    "environment": [
-      "$defaults",
-      "Deploy do jogo Ecos do Encante: workflow deploy.yml (backend Go), scripts/publish_build.ps1 e infra/vps.ps1 restart na VPS vps.lucasalbini.tech; release via infra/git_release.ps1; site ecos-do-encante-site publicado na mesma VPS via deploy/publish.sh"
-    ],
-    "allow": [
-      "$defaults",
-      "Deploy e release do Ecos do Encante são permitidos quando o Lucas pediu a publicação na conversa atual",
-      "Mergear PRs com gh pr merge (squash na main do jogo odu-echoes-of-the-ancestors e na dev do site ecos-do-encante-site; merge dev→prod do site) é permitido quando o Lucas pediu a entrega/deploy na conversa atual"
-    ]
   },
   "enableAllProjectMcpServers": true,
   "hooks": {
@@ -67,5 +59,18 @@
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "fileCheckpointingEnabled": true,
-  "remoteControlAtStartup": false
+  "remoteControlAtStartup": false,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "AUTORIZACAO PERMANENTE do Lucas (2026-10-27), vale em qualquer conversa sem pedir de novo: publicar o jogo Encante: Vozes do Fundo (repo Encante-vozes-do-fundo/encante-vozes-do-fundo, pasta odu-game-3d e worktree odu-release) com gh workflow run deploy.yml, pwsh scripts/publish_build.ps1, pwsh infra/vps.ps1 e pwsh infra/git_release.ps1; publicar o site (repo Encante-vozes-do-fundo/encante-vozes-do-fundo-site, pasta ecos-do-encante-site) com sh deploy/publish.sh; ssh/scp com a chave C:/Users/lucas/.ssh/odu_deploy em root@vps.lucasalbini.tech para esses fluxos e para ler logs e manifest",
+      "Mergear PRs com gh pr merge (squash na main do jogo, squash na dev do site, merge dev->prod do site) e permitido sempre, sem pedir de novo",
+      "Comandos destrutivos contra o banco de producao (DELETE, DROP, wipe) continuam exigindo pedido explicito do Lucas na conversa atual"
+    ],
+    "environment": [
+      "$defaults",
+      "Jogo Encante: Vozes do Fundo em C:/Users/lucas/Documents/Godot/Projetos/odu-game-3d, worktree de release ../odu-release; backend pelo workflow deploy.yml; cliente por scripts/publish_build.ps1 na VPS vps.lucasalbini.tech; release por infra/git_release.ps1; site ../ecos-do-encante-site publicado na mesma VPS por deploy/publish.sh"
+    ]
+  },
+  "agentPushNotifEnabled": true
 }
